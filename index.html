@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>EVM Signature Validator</title>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.8.1/dist/ethers.umd.min.js"></script>
+</head>
+<body>
+  <h2>EVM Validator Mini App</h2>
+
+  <button onclick="connect()">Connect Wallet</button>
+  <br><br>
+
+  <input id="message" placeholder="Message to sign" />
+  <br><br>
+
+  <button onclick="signMessage()">Sign Message</button>
+
+  <pre id="output"></pre>
+
+  <script>
+    let signer;
+    let address;
+
+    async function connect() {
+      const provider = new ethers.BrowserProvider(window.ethereum);
+      await provider.send("eth_requestAccounts", []);
+      signer = await provider.getSigner();
+      address = await signer.getAddress();
+      document.getElementById("output").textContent =
+        "Connected: " + address;
+    }
+
+    async function signMessage() {
+      const message = document.getElementById("message").value;
+      const signature = await signer.signMessage(message);
+
+      const recovered = ethers.verifyMessage(message, signature);
+
+      document.getElementById("output").textContent =
+        `Signature: ${signature}\nRecovered: ${recovered}\nValid: ${
+          recovered.toLowerCase() === address.toLowerCase()
+        }`;
+    }
+  </script>
+</body>
+</html>
